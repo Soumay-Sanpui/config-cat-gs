@@ -58,7 +58,7 @@ The API evaluates `v2_analytics_engine`, `export_to_pdf`, and `rate_limit_free_t
    ```dotenv
    CONFIGCAT_SDK_KEY=your-configcat-sdk-key
    LOCALSTACK_AUTH_TOKEN=your-localstack-auth-token
-   EMAIL_QUEUE_URL=http://localhost:4566/000000000000/email-queue
+   EMAIL_QUEUE_URL=http://localstack:4566/000000000000/email-queue
    ```
 
    `EMAIL_QUEUE_URL` is needed for the queue endpoint. Create the `email-queue` SQS queue in LocalStack before sending a message. Keep real credentials out of version control.
@@ -80,7 +80,7 @@ The API container uses `redis` as its default Redis hostname. Compose maps Nginx
 
 ### LocalStack networking note
 
-The SQS clients in `src/services/sqs.service.js` and `src/utils/email.worker.js` currently use `http://localhost:4566` as their endpoint. Inside a container, `localhost` refers to that container, not the Compose `localstack` service. To use the queue integration from the Compose API or worker, configure both clients to use `http://localstack:4566` and use the queue URL reachable from the API container. The analytics and health endpoints do not depend on SQS.
+The SQS clients in `src/services/sqs.service.js` and `src/utils/email.worker.js` currently use `http://localhost:4566` as their endpoint. Inside a container, `localhost` refers to that container, not the Compose `localstack` service. To use the queue integration from the Compose API or worker, configure both clients to use `http://localstack:4566` and set `EMAIL_QUEUE_URL` to the queue URL reachable from that container. The analytics and health endpoints do not depend on SQS.
 
 ## Run the API directly
 
@@ -163,16 +163,16 @@ src/
 ├── routes/
 │   └── analytics.route.js       # Demo API routes and mock identities
 ├── services/
-│   └── sqs.service.js            # SQS message producer
+│   └── sqs.service.js           # SQS message producer
 └── utils/
-    ├── email.worker.js           # Optional SQS consumer
-    ├── flagService.js            # ConfigCat client and user construction
+    ├── email.worker.js          # Optional SQS consumer
+    ├── flagService.js           # ConfigCat client and user construction
     ├── logger.js
-    └── rateLimitTracker.js       # Redis usage counters
+    └── rateLimitTracker.js      # Redis usage counters
 
-k8s/                              # Kubernetes example manifests
+k8s/                             # Kubernetes example manifests
 Dockerfile
- docker-compose.yml
+docker-compose.yml
 nginx.conf
 ```
 
